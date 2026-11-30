@@ -1,0 +1,17 @@
+id: s1
+action: "Add GET /orders/export.csv that streams the orders matching the page's filters"
+depends_on: []
+cites: [L-0003, L-0004]
+touch:
+  - "src/orders/**"
+  - "tests/orders/**"
+outputs:
+  - "src/orders/export.py"
+acceptance:
+  - {id: s1.a1, text: "Only filtered rows, same order as the page", checks: [k1]}
+  - {id: s1.a2, text: "5,000 rows in under 3 s locally", checks: [k4]}
+  - {id: s1.a3, text: "File starts with a UTF-8 BOM and opens in Excel", checks: [k1, k5]}
+stop_if:
+  - "The page's filter state is not available server-side"
+  - "Meeting a3 needs a change to /api/orders"
+notes: "Parse filters with the same helper the page uses (L-0003)"

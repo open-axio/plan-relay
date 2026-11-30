@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+**/.plan-dossier/runs/
+**/.plan-dossier/evidence/
+**/.plan-dossier/.grill.md

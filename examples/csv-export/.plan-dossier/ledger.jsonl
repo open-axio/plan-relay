@@ -1,0 +1,6 @@
+{"id":"L-0001","locator":{"path":"src/orders/views.py","span":[1,40]},"verdict":"relevant","intent":"Orders page view and its routes","by":{"who":"planner","at":"2026-11-30"}}
+{"id":"L-0002","locator":{"path":"src/legacy/reports"},"verdict":"excluded","intent":"Looked like an export path; only PDF reports, not called from orders","by":{"who":"planner","at":"2026-11-30"}}
+{"id":"L-0003","locator":{"path":"src/orders/filters.py","span":[12,88]},"verdict":"relevant","intent":"parse_filters(): the single place the page's query string becomes a queryset","invalidation":["parse_filters is renamed or split"],"by":{"who":"planner","at":"2026-11-30"}}
+{"id":"L-0004","fact":"Largest shop has 4,812 orders (prod read replica, 2026-11-30)","verdict":"relevant","intent":"Sizing for c2","by":{"who":"planner","at":"2026-11-30"}}
+{"id":"L-0005","locator":{"path":"src/web/orders/Header.tsx","span":[20,64]},"verdict":"relevant","intent":"Header actions row; filters live in useOrderFilters()","by":{"who":"planner","at":"2026-11-30"}}
+{"id":"L-0006","locator":{"path":"src/orders/filters.py","span":[12,95]},"verdict":"relevant","intent":"parse_filters() grew a date-range branch in s1","supersedes":"L-0003","by":{"who":"executor","at":"2026-12-01"}}

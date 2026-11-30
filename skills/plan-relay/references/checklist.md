@@ -1,0 +1,26 @@
+# Before freezing
+
+## Mechanical — `python .plan-dossier/bin/dossier.py validate` must be clean
+
+It checks: DAG files exist, dependencies exist and are acyclic, cards match their DAG nodes, cites resolve, ledger lines are valid, ids are unique, every acceptance item points at existing checks, risks point at existing acceptance ids, trust grading is complete, `excluded`/`gaps`/`checks` exist, excluded `detect` points at a check, handoffs (if any) have all four sections.
+
+## Judgment — walk these yourself
+
+1. **Grill done.** Is there a decision the executor will hit that the plan does not mention? If yes, it is a gap or an open question; write it down.
+2. **Past failures mined.** Every known past regression on this area is an `excluded` approach, ideally with a `detect` check.
+3. **Checks ran.** Every `command` check was run once; the ones for new behaviour fail now, the guards pass.
+4. **Manual checks justified.** Each has a real `why_manual`. Count them; if more than a quarter of checks are manual, look again for automation.
+5. **Scope is tight.** `touch` covers what the card needs and no more. Shared files that two cards both touch are a sign the split is wrong.
+6. **Stop conditions exist.** Each card names at least one situation where the executor should stop rather than improvise.
+7. **Executor can start cold.** Reading only EXECUTOR.md, plan.yaml, its card and the cited ledger lines, could a capable engineer who has never seen this project start? If they would need to ask "where is X" or "which command", add it.
+8. **One source of truth.** No list is written out twice.
+9. **Size.** plan.yaml ≈ 2K tokens, cards ≈ 1K. If over, tell the user and offer to move detail into the ledger.
+10. **Escalations sent.** Every decision that is the user's was asked (or, if unattended, is in `open_questions`).
+
+## Common mistakes
+
+- Plan as long prose. Every executor pays for it at every handoff.
+- "How" without "why not the other way". The executor regresses the first time the chosen way gets hard.
+- Acceptance as adjectives ("smooth", "matches the design") with no check behind them.
+- Handoff as checkboxes. A tick carries no outputs, no deviations, no stale entries.
+- Giving an independent reviewer the plan. It anchors them on the planner's conclusions.

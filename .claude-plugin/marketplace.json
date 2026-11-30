@@ -1,0 +1,12 @@
+{
+  "name": "plan-relay",
+  "description": "Planning-to-execution handoff skills",
+  "owner": { "name": "494739635" },
+  "plugins": [
+    {
+      "name": "plan-relay",
+      "source": "./",
+      "description": "Grill a plan, write a verifiable .plan-dossier for another agent, take the work back and verify it."
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+id: s1
+action: "TODO"
+depends_on: []
+cites: []
+touch: []           # globs this task may change
+outputs: []
+acceptance: []      # {id: s1.a1, text, checks: [k1]}
+stop_if: []

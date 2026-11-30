@@ -1,0 +1,19 @@
+task_id: TODO
+version: 1
+language: en
+base:
+  repo: TODO
+  branch: TODO
+  commit: TODO
+  env: []
+objective: "TODO: one sentence, verifiable"
+
+constraints: []
+decisions: []
+excluded: []        # {id, kind: path, locator, reason} | {id, kind: approach, text, reason, detect?}
+checks: []          # {id, kind: command|evidence|manual, ...}  see references/checks.md
+acceptance: []      # {id: a1, text, checks: [k1]}
+dag: []             # {id: s1, task: tasks/01_x.yaml, depends_on: []}
+risks: []           # {id, text, mitigated_by: [a1 | s1.a1]}
+gaps: []
+open_questions: []

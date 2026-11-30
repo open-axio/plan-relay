@@ -1,0 +1,94 @@
+task_id: csv-export
+version: 1
+language: en
+base:
+  repo: acme/shop
+  branch: feat/csv-export
+  commit: 3f2a9c1
+  env:
+    - "Run `make dev` first; tests need the local Postgres it starts"
+    - "test_legacy_tax fails on main already; ignore it"
+objective: "Orders page gets an Export CSV button that downloads exactly the currently filtered orders"
+
+constraints:
+  - id: c1
+    text: "Do not change the public /api/orders response shape"
+    why: "The mobile app parses it and ships on its own schedule"
+    trust: checked
+    assertion: {replay: "pytest tests/api/test_orders_contract.py", expects: "exit 0"}
+  - id: c2
+    text: "Exports run in the request; no background job system"
+    why: "Max ~5k rows per shop (L-0004); the job queue is being replaced next quarter"
+    trust: unverified
+    by: {who: planner, at: "2026-11-30"}
+    rederive_cost: medium
+
+decisions:
+  - id: d1
+    text: "Reuse the page's current filters as export parameters; no export dialog"
+    why: "Matches the reference (Shopify admin) and needs no new UI"
+    decided_by: reference
+    trust: unverified
+    by: {who: planner, at: "2026-11-30"}
+  - id: d2
+    text: "UTF-8 with BOM"
+    why: "Excel on Windows garbles UTF-8 without BOM; support tickets #4411, #4502"
+    decided_by: planner
+    trust: unverified
+    by: {who: planner, at: "2026-11-30"}
+
+excluded:
+  - id: x1
+    kind: path
+    locator: "src/legacy/reports/**"
+    reason: "Old PDF reports; not on the orders page call chain (L-0002)"
+  - id: x2
+    kind: approach
+    text: "Building the CSV in the browser from the table rows"
+    reason: "Tried in PR #812: the table is paginated, so it exported 50 rows only"
+    detect: k3
+
+checks:
+  - id: k1
+    kind: command
+    run: "pytest tests/orders/test_export.py"
+    expects: "exit 0"
+  - id: k2
+    kind: evidence
+    produce: "npx playwright screenshot --viewport-size=1440,900 http://localhost:3000/orders .plan-dossier/evidence/orders.png"
+    run: "python .plan-dossier/bin/image_diff.py .plan-dossier/refs/orders_header.png .plan-dossier/evidence/orders.png --region 0,0,1440,120 --mask 1200,20,200,40 --tol 6"
+    expects: "exit 0"
+  - id: k3
+    kind: command
+    run: "! grep -rn 'new Blob(' src/web/orders/"
+    expects: "exit 0"
+  - id: k4
+    kind: command
+    run: "pytest tests/orders/test_export_perf.py -k 5000"
+    expects: "exit 0"
+  - id: k5
+    kind: manual
+    text: "Open the downloaded file in Excel on Windows; Chinese product names are readable"
+    why_manual: "Needs Excel on Windows; the BOM itself is asserted in k1"
+  - id: k6
+    kind: command
+    run: "pytest tests/api/test_orders_contract.py"
+    expects: "exit 0"
+
+acceptance:
+  - {id: a1, text: "Export downloads exactly the filtered rows", checks: [k1]}
+  - {id: a2, text: "Orders page header matches the design", checks: [k2]}
+  - {id: a3, text: "Public orders API unchanged", checks: [k6]}
+
+dag:
+  - {id: s1, task: tasks/01_export_endpoint.yaml, depends_on: []}
+  - {id: s2, task: tasks/02_export_button.yaml, depends_on: [s1]}
+
+risks:
+  - {id: r1, text: "Large shops time out", mitigated_by: [s1.a2]}
+  - {id: r2, text: "Excel shows garbled Chinese", mitigated_by: [s1.a3]}
+
+gaps:
+  - "Column order beyond the first five columns"
+
+open_questions: []

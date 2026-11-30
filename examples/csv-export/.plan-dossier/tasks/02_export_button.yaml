@@ -1,0 +1,14 @@
+id: s2
+action: "Add the Export CSV button to the orders page header, linking to s1's endpoint with current filters"
+depends_on: [s1]
+cites: [L-0005]
+touch:
+  - "src/web/orders/**"
+  - "tests/web/orders/**"
+outputs:
+  - "src/web/orders/Header.tsx"
+acceptance:
+  - {id: s2.a1, text: "Header matches the design", checks: [k2]}
+  - {id: s2.a2, text: "Download is server-generated, not built in the browser", checks: [k3]}
+stop_if:
+  - "The header has no room for the button at 1280px without wrapping"
