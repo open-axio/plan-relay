@@ -61,7 +61,7 @@
 **Claude Code**（插件方式）：
 
 ```
-/plugin marketplace add 494739635/plan-relay
+/plugin marketplace add open-axio/plan-relay
 /plugin install plan-relay@plan-relay
 ```
 

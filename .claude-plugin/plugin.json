@@ -2,7 +2,7 @@
   "name": "plan-relay",
   "version": "0.1.0",
   "description": "Plan work for another agent to execute without losing what the planner learned: grill, write a verifiable .plan-dossier with excluded approaches and executable checks, then take the work back and verify it.",
-  "author": { "name": "494739635" },
+  "author": { "name": "open-axio" },
   "license": "MIT",
-  "repository": "https://github.com/494739635/plan-relay"
+  "repository": "https://github.com/open-axio/plan-relay"
 }
