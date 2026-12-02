@@ -14,7 +14,7 @@ Keep the tree in a scratch file while you work (`.plan-dossier/.grill.md`, delet
 
 1. The codebase, its history (`git log -S`, blame, reverted commits), its tests.
 2. Past handoffs, logs, issue trackers, the user's earlier messages and complaints.
-3. The reference the work must match (a competitor app, a design file, a spec, an API). Observe it directly: run it, screenshot it, measure it, read its decompiled or published code.
+3. The reference the work must match (a competitor app, a design file, a spec, an API). Read its static material first — strings, constants, decompiled or published code (grep for a known string or name; read only around the hit). Run it, screenshot it or record it only for what pixels alone can show, and then batch the whole interaction into one script that saves its results, instead of one tap and one screenshot per step.
 4. Documentation and the web.
 
 Dispatch a subagent with a fresh context for a broad search, and keep working the rest of the frontier meanwhile; only nodes downstream of the search wait. Record expensive findings in the ledger.

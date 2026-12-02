@@ -10,12 +10,13 @@ It checks: DAG files exist, dependencies exist and are acyclic, cards match thei
 2. **Past failures mined.** Every known past regression on this area is an `excluded` approach, ideally with a `detect` check.
 3. **Checks ran.** Every `command` check was run once; the ones for new behaviour fail now, the guards pass. Every `excluded[].detect` check passes now (`dossier.py check --ids <the detect ids>`), and every new-behaviour check fails for the right reason, not because a runner silently matched nothing.
 4. **Manual checks justified.** Each has a real `why_manual`. Count them; if more than a quarter of checks are manual, look again for automation.
-5. **Scope is tight.** `touch` covers what the card needs and no more. Shared files that two cards both touch are a sign the split is wrong.
-6. **Stop conditions exist.** Each card names at least one situation where the executor should stop rather than improvise.
-7. **Executor can start cold.** Reading only EXECUTOR.md, plan.yaml, its card and the cited ledger lines, could a capable engineer who has never seen this project start? If they would need to ask "where is X" or "which command", add it.
-8. **One source of truth.** No list is written out twice.
-9. **Size.** plan.yaml ≈ 2K tokens, cards ≈ 1K. If over, tell the user and offer to move detail into the ledger.
-10. **Escalations sent.** Every decision that is the user's was asked (or, if unattended, is in `open_questions`).
+5. **Slices are visible.** After each card the user can see or try something new. If a card only changes internals, merge it with the card that makes it visible.
+6. **Scope is tight.** `touch` covers what the card needs and no more. Shared files that two cards both touch are a sign the split is wrong.
+7. **Stop conditions exist.** Each card names at least one situation where the executor should stop rather than improvise.
+8. **Executor can start cold.** Reading only EXECUTOR.md, plan.yaml, its card and the cited ledger lines, could a capable engineer who has never seen this project start? If they would need to ask "where is X" or "which command", add it.
+9. **One source of truth.** No list is written out twice.
+10. **Size.** plan.yaml ≈ 2K tokens, cards ≈ 1K. If over, tell the user and offer to move detail into the ledger.
+11. **Escalations sent.** Every decision that is the user's was asked (or, if unattended, is in `open_questions`).
 
 ## Common mistakes
 

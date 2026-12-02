@@ -57,7 +57,7 @@ Order of work:
 1. Fix the boundary: the verifiable deliverable, the hard constraints, the dependency order.
 2. Append ledger entries for anything expensive to find again while you explore.
 3. Write `checks` first, then `acceptance` that points at them. Run every command check once now and record that it currently fails (or passes, for regression guards) — a check you never ran is `trust: unverified`.
-4. Write `plan.yaml`, then the task cards. Every card needs `touch`, `acceptance` (with check ids) and `stop_if`.
+4. Write `plan.yaml`, then the task cards. Every card needs `touch`, `acceptance` (with check ids) and `stop_if`. **Slice vertically**: each card, once done, must change something the user can see or try (a screen, a command, a response). Layer-by-layer cards ("storage, then controller, then UI") leave nothing to try until the last one, so every intake before it has to be a code review, which costs about as much as writing the code.
 5. Copy `templates/EXECUTOR.md` to `.plan-dossier/EXECUTOR.md` and `scripts/dossier.py` to `.plan-dossier/bin/dossier.py`.
 6. Run `python .plan-dossier/bin/dossier.py validate` until clean, then `render` for a human view if a person will approve it. Walk `references/checklist.md`.
 7. Freeze. Changes after this go through a version bump (archive `plan.yaml` as `plan.vN.yaml`), never in-place edits.
@@ -68,9 +68,22 @@ Give the executor one instruction: **"Read `.plan-dossier/EXECUTOR.md` and do ta
 
 Do not paraphrase the plan into the prompt. A second copy drifts from the first.
 
+Then end the planning session. The dossier is the memory: whoever takes the work back reads it, not this conversation (see "Cost" below).
+
 ## Stage 4 — Take it back
 
 Use the `relay-intake` skill: validate, rerun checks, compare the diff against `touch`, read handoffs, then accept, fix, or re-plan, and fold what went wrong into `excluded` for the next version.
+
+## Cost
+
+The point of handing work off is to spend less of the planner's budget, and a planner's cost is roughly *number of steps × length of the conversation*, because every step re-reads the whole context. So:
+
+- **One session per phase.** Plan in one session, take back in a fresh one. The dossier, the handoffs and the repo carry the state; the old chat does not need to.
+- **Cheapest source first.** For facts about a reference, read static material before driving anything live: docs, the reference's own strings and constants, decompiled or published code (grep for a known string or name, read only around the hit). Screenshots and recordings are for what only pixels show, captured once into `refs/` and reused.
+- **Batch live interactions.** Driving a device or GUI one tap and one screenshot at a time is the most expensive thing a planner can do. Write the whole sequence as one script that saves its results to files, and run it once — or hand it to the executor, who usually has a real terminal on that machine.
+- **Light intake when the slice is visible.** If the user can try the result and the checks are executable, intake is: run the mechanical checks once, read the handoff, look at the evidence, read code only where a check failed, where scope was crossed, or where the change touches a dangerous path.
+
+Handing off pays when tasks are big relative to the plan, checks are executable, and slices are visible. For a small invisible change, doing it yourself is cheaper.
 
 ## Invariants
 

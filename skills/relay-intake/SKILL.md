@@ -6,6 +6,10 @@ description: >-
 
 # Relay intake
 
+Do this in a fresh session where possible: read the dossier and the handoffs, not the planning conversation.
+
+**Depth.** Default to a light intake: mechanical checks once, the handoffs, the evidence, and code only where a check failed, scope was crossed, a `stop_if` should have fired, or the change touches a dangerous path (writes to user data, money, security). Read everything only when the slice is invisible or the checks are weak — and then note in the next plan that the slicing or the checks need fixing.
+
 The executor's report is a claim. Intake turns it into facts before you build on it. Work in this order and keep notes in `.plan-dossier/intake/<date>.md` (or in the reply, if there is no dossier).
 
 ## 1. Freeze the evidence
