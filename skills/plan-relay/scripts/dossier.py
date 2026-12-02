@@ -17,6 +17,7 @@ import json
 import os
 import re
 import subprocess
+import tempfile
 import sys
 from pathlib import Path
 
@@ -396,7 +397,7 @@ def run_checks(d, args):
     runs.mkdir(exist_ok=True)
     stamp = _dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     record = {"at": stamp, "task": args.task, "commit": _git(d.repo, "rev-parse", "--short", "HEAD"),
-              "results": results}
+              "tree": code_tree(d), "results": results}
     (runs / f"{stamp}.json").write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
     passed = sum(r["result"] == "passed" for r in results)
     print(f"{passed} passed, {failed} failed, "
@@ -418,6 +419,64 @@ def _git(repo, *args):
                               check=True).stdout.strip()
     except (subprocess.CalledProcessError, FileNotFoundError):
         return None
+
+
+def code_tree(d, commit=None):
+    """Git tree id of the code the checks ran against, ignoring the dossier itself.
+
+    Executors run checks before committing, so the HEAD commit in a run record says little.
+    This hashes the working tree (or `commit`) as it actually is, minus `.plan-dossier/`
+    (handoffs and run records change after the checks ran). Two states with the same code
+    give the same id, committed or not. None outside git.
+    """
+    rel = os.path.relpath(d.root, d.repo)
+    with tempfile.TemporaryDirectory() as tmp:
+        env = dict(os.environ, GIT_INDEX_FILE=os.path.join(tmp, "index"))
+        def g(*a):
+            return subprocess.run(["git", *a], cwd=d.repo, env=env, capture_output=True, text=True)
+        if commit is None:
+            head = g("rev-parse", "--verify", "-q", "HEAD")
+            if head.returncode == 0:
+                g("read-tree", "HEAD")
+            if g("add", "-A", "--", ".").returncode != 0:
+                return None
+        elif g("read-tree", commit).returncode != 0:
+            return None
+        g("rm", "-r", "-q", "--cached", "--ignore-unmatch", "--", rel)
+        out = g("write-tree")
+        return out.stdout.strip() if out.returncode == 0 else None
+
+
+def runs(d, args):
+    """List recorded check runs and whether they still describe the current code."""
+    folder = d.root / "runs"
+    records = []
+    for f in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+        try:
+            rec = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if args.task and rec.get("task") != args.task:
+            continue
+        records.append((f.name, rec))
+    if not records:
+        print("no recorded runs")
+        return 0
+    if not args.all:  # latest per task (None = a whole-plan run)
+        latest = {}
+        for name, rec in records:
+            latest[rec.get("task")] = (name, rec)
+        records = sorted(latest.values())
+    current = code_tree(d, args.commit)
+    for name, rec in records:
+        tree = rec.get("tree")
+        state = "MATCH" if tree and tree == current else ("STALE" if tree else "UNKNOWN")
+        res = rec.get("results") or []
+        summary = ", ".join(f"{r['id']}={r['result']}" for r in res)
+        print(f"{state:<8} {name}  task={rec.get('task') or '-'}  {summary}")
+    print("MATCH: recorded results describe this code; rerun only what you doubt. "
+          "STALE: code changed since; rerun. UNKNOWN: recorded by an older dossier.py.")
+    return 0
 
 
 # ---------------------------------------------------------------- scope
@@ -590,13 +649,17 @@ def main(argv=None):
     s = sub.add_parser("scope")
     s.add_argument("--task")
     s.add_argument("--base")
+    rn = sub.add_parser("runs")
+    rn.add_argument("--task")
+    rn.add_argument("--all", action="store_true", help="every record, not just the latest per task")
+    rn.add_argument("--commit", help="compare with this commit instead of the working tree")
     pk = sub.add_parser("packet")
     pk.add_argument("task")
     sub.add_parser("render")
     args = ap.parse_args(argv)
     d = Dossier(find_dossier(args.dir))
     fn = {"validate": lambda: validate(d), "check": lambda: run_checks(d, args),
-          "scope": lambda: scope(d, args), "packet": lambda: packet(d, args),
+          "scope": lambda: scope(d, args), "runs": lambda: runs(d, args), "packet": lambda: packet(d, args),
           "render": lambda: render(d, args)}[args.cmd]
     return fn()
 

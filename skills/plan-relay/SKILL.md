@@ -43,11 +43,12 @@ Grilling ends when the frontier is empty. Record every resolved node in the doss
 ```
 .plan-dossier/
   EXECUTOR.md        copied from templates/ — the contract any executor reads first
-  bin/dossier.py     copied from scripts/ — validate / check / scope / packet / render
+  bin/dossier.py     copied from scripts/ — validate / check / runs / scope / packet / render
   plan.yaml          L0, frozen: objective, constraints, decisions, excluded, checks, dag, risks, gaps
   tasks/NN_*.yaml    L1, frozen with L0: one card per DAG node, with touch-scope and stop_if
   ledger.jsonl       L2, append-only: where things are and what was concluded (never source text)
   handoff/NN.md      L3, written by the executor after each card: Outputs, Checks, Deviations, State
+  runs/              check results, one JSON per `check` run, each with a fingerprint of the code it ran on
   refs/              reference evidence (screenshots, recordings, sample outputs) that checks compare against
   views/             rendered, disposable
 ```
@@ -83,7 +84,10 @@ The point of handing work off is to spend less of the planner's budget, and a pl
 - **Batch live interactions.** Driving a device or GUI one tap and one screenshot at a time is the most expensive thing a planner can do. Write the whole sequence as one script that saves its results to files, and run it once — or hand it to the executor, who usually has a real terminal on that machine.
 - **Light intake when the slice is visible.** If the user can try the result and the checks are executable, intake is: run the mechanical checks once, read the handoff, look at the evidence, read code only where a check failed, where scope was crossed, or where the change touches a dangerous path.
 
-Handing off pays when tasks are big relative to the plan, checks are executable, and slices are visible. For a small invisible change, doing it yourself is cheaper.
+- **Delegate by checkability.** Logic whose acceptance is unit tests hands off well: the executor iterates against the tests and intake is mostly reading results. "Match the reference" UI hands off well only when the card carries the measured shape model *and* the executor can run the evidence loop itself on the machine that has the device. If either is missing, the loop comes back to the planner one device round at a time, and the handoff costs more than doing it.
+- **The device loop belongs to whoever has the device.** An executor working on the machine the phone is plugged into can capture, compare and fix without anyone ferrying screenshots. Make the capture tools reliable enough for it to do that (checks.md, rules 8–9).
+
+Handing off pays when tasks are big relative to the plan, checks are executable by the executor, and slices are visible. For a small invisible change, or a visual change whose shape you haven't measured yet, doing it yourself is cheaper.
 
 ## Invariants
 

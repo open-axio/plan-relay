@@ -169,6 +169,27 @@ def test_check_manual_and_ids(repo):
     assert "MANUAL  k4" in r.stdout
 
 
+def test_runs_match_the_code_they_ran_on(repo):
+    git = lambda *a: subprocess.run(["git", "-c", "user.email=t@t", "-c", "user.name=t", *a], cwd=repo,
+                                    check=True, capture_output=True)
+    assert "no recorded runs" in dossier("runs", cwd=repo).stdout
+    (repo / "src" / "a" / "new.txt").write_text("n\n")
+    assert dossier("check", "--task", "s1", cwd=repo).returncode == 0
+    r = dossier("runs", cwd=repo)
+    assert "MATCH" in r.stdout and "k2=passed" in r.stdout
+    # handoffs and run records are written after the checks: they don't make the run stale
+    (repo / ".plan-dossier" / "handoff").mkdir()
+    (repo / ".plan-dossier" / "handoff" / "01.md").write_text("# s1 — done\n")
+    assert "MATCH" in dossier("runs", cwd=repo).stdout
+    # committing the same code keeps the match; the executor usually commits after checking
+    git("add", "-A"); git("commit", "-qm", "s1")
+    assert "MATCH" in dossier("runs", cwd=repo).stdout
+    assert "MATCH" in dossier("runs", "--commit", "HEAD", cwd=repo).stdout
+    (repo / "src" / "a" / "x.txt").write_text("changed after the run\n")
+    assert "STALE" in dossier("runs", cwd=repo).stdout
+    assert "MATCH" in dossier("runs", "--commit", "HEAD", cwd=repo).stdout
+
+
 # ------------------------------------------------------------------ scope
 
 def test_scope(repo):

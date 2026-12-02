@@ -22,7 +22,8 @@ You were given a task from this dossier. This file is everything you need to kno
 
 1. Run every check your card's acceptance points at, plus any `excluded[].detect` checks:
    `python .plan-dossier/bin/dossier.py check --task sN`
-   For `evidence` checks, first produce the artifact described in `produce`, at the path it names. For `manual` checks, you cannot pass them yourself: leave them `not run` and say what a person should look at.
+   For `evidence` checks, first produce the artifact described in `produce`, at the path it names, and look at it. If the capture itself could not reach the state (the app was on another screen, a quota was full, the service refused), the check is `not run: capture failed — <where it stopped>`, not `failed`, and keep whatever the capture saved. Don't rewrite the planner's capture tools to get past it; report it. For `manual` checks, you cannot pass them yourself: leave them `not run` and say what a person should look at.
+   Run the checks **after your last code edit**, on the code you hand over: the run record stores a fingerprint of that code, and whoever takes the work back reuses results whose fingerprint still matches instead of running everything again.
 2. See what you changed outside scope: `python .plan-dossier/bin/dossier.py scope --task sN`
 3. Write `.plan-dossier/handoff/NN.md` (NN = your card number) with exactly these four sections:
 

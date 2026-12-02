@@ -21,7 +21,9 @@ A check is what turns "done" from an opinion into a result. The executor runs it
 5. **Excluded approaches get detectors.** If an approach broke something before, write the check that would have caught it and reference it in `excluded[].detect`.
 6. **A check must fail when the thing it checks does not exist.** Many runners pass on an empty selection: Gradle with several `--tests` filters exits 0 if any one of them matches, pytest `-k` with no match only warns in some setups. Guard such commands with an existence test (`test -f path/To/NewTest.kt && …`) or run the new test in its own invocation.
 7. **Detectors guard the present, not the future.** An `excluded[].detect` check is run on every task, so it must pass at freeze. Don't point a detector at a test a later task will write; that makes every earlier task report `partial`. Let the later task's acceptance cover it instead.
-8. **Manual is a last resort.** Say why it cannot be automated. If the answer is "no time", it is not a manual check, it is a gap — list it under `gaps`.
+8. **An evidence check must have produced its artifact once, from a cold start, before freezing.** "Fails now" has to mean *the comparison* fails, not that the capture never got there. Run the `produce` step against the current build with the target app freshly restarted (force-stop it, open in a new task) and look at the artifact. Capture scripts that drive another app break on state the planner didn't have: the host already open on a different screen, a leftover selection, a dialog. Make the script reset that state itself, retry once, and save a screenshot of where it got stuck when it gives up.
+9. **Check the preconditions outside the task first.** Local quotas and journals, login state, a backend that answers, a device on the expected page. The capture script should test them up front and name the one that failed, so neither the executor nor the intake mistakes an environment failure for a failure of the work.
+10. **Manual is a last resort.** Say why it cannot be automated. If the answer is "no time", it is not a manual check, it is a gap — list it under `gaps`.
 
 ## Matching a reference visually
 
@@ -32,6 +34,8 @@ When the goal is "look like X" (a competitor app, a design file, a previous vers
 3. **Compare regions, not whole screens.** Status bars, clocks, cursors and content differ for reasons unrelated to the task. Use `--region x,y,w,h` (reference pixels) for the parts that matter, and `--mask` for parts that must be ignored inside them.
 4. **Pick the tolerance from measurement.** Capture the reference twice and compare it with itself; set `--tol` a little above that noise. Antialiasing usually needs 4–10 (mean absolute difference, 0–255).
 5. **Geometry beats pixels for layout.** When size and position matter more than color, measure them (element bounds from a UI dump, a DOM query, or connected components in the screenshot) and assert numbers with a tolerance in a small script. Pixel diffs fail on a one-pixel shift that nobody can see; geometry checks don't.
+6. **Specify the shape model, not the bounding box.** Put the measured model on the card or in the ledger: what kind of shape (rounded rect, ring segment, circle sharing a center with something else), its centre, radii, angles, stroke width, corner radii, every color and gradient stop, font sizes worked out from glyph widths. A box alone lets the executor satisfy the box with the wrong shape — straight pills where the reference has arcs. Before freezing, render your numbers yourself (a few lines of PIL over the reference) and check the edges coincide: if your own model doesn't match, the executor's won't either.
+7. **Keep text out of geometric features.** Text rendering differs between apps on the same device (font, weight, hinting). Compare text as line bands (top and bottom of each row) with a tolerance; don't count strokes that a probe line crosses inside glyphs, and mask text interiors from any per-pixel feature. Otherwise the check fails on fonts and the executor chases noise.
 
 Capture commands that work well:
 
@@ -50,6 +54,17 @@ python .plan-dossier/bin/image_diff.py REF ACTUAL [--region x,y,w,h ...] [--mask
 ```
 
 It scales ACTUAL to REF's size if they differ, then for each region reports the mean absolute difference and the share of pixels differing by more than `--pixel-tol`. It exits 1 if any region exceeds `--tol` or `--max-bad`, and writes a highlighted diff image when asked. Needs Pillow and NumPy.
+
+## Gestures and input
+
+Unit tests of a gesture's pure rules (thresholds, hit zones) pass while the gesture is broken on a device, because event delivery has its own semantics:
+
+- A finger held still produces **no events**. A time threshold ("open after a long press") evaluated only when an event arrives never fires. The rule needs a timer.
+- State that should **latch** for the rest of the gesture (a menu that has opened) must not be recomputed from the current position.
+- Positions are relative to *something*: the touch-down point, the control's centre, the window. Write down which one the reference measures from; the two differ by up to half the control's size.
+- Movement that is neither a tap nor the gesture (a sideways drag) needs an outcome too.
+
+So give gesture cards an `evidence` check that drives the gesture with injected events (`adb shell input motionevent DOWN … MOVE … UP`, Playwright `mouse.down/move/up`), **including a stationary hold**, and captures the state mid-gesture. And treat the reference's timing as a fact to find during grilling: frameworks have fixed defaults that ignore system settings (React Native's long press is 500 ms), so "use the system long-press timeout" is a decision, not a neutral default.
 
 ## Motion and timing
 
