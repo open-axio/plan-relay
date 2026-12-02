@@ -20,6 +20,8 @@ python .plan-dossier/bin/dossier.py check            # all command/evidence chec
 python .plan-dossier/bin/dossier.py scope            # files changed outside every card's touch
 ```
 
+A green exit code is not proof the tests ran. Where the runner writes reports (JUnit XML, pytest junit), confirm the new test suites appear with a non-zero test count.
+
 If the executor's checks needed evidence (screenshots, recordings) and the evidence is missing or old, produce it again yourself. Do not accept "passed" for an evidence check you cannot see.
 
 Without a dossier: run the project's own tests and build, diff against the last commit you trust, and ask what each changed file was for.

@@ -19,7 +19,9 @@ A check is what turns "done" from an opinion into a result. The executor runs it
 3. **Fast first.** Put the seconds-long checks on the card; the minutes-long ones in global acceptance.
 4. **One assertion per check** where practical, so a failure says what broke.
 5. **Excluded approaches get detectors.** If an approach broke something before, write the check that would have caught it and reference it in `excluded[].detect`.
-6. **Manual is a last resort.** Say why it cannot be automated. If the answer is "no time", it is not a manual check, it is a gap — list it under `gaps`.
+6. **A check must fail when the thing it checks does not exist.** Many runners pass on an empty selection: Gradle with several `--tests` filters exits 0 if any one of them matches, pytest `-k` with no match only warns in some setups. Guard such commands with an existence test (`test -f path/To/NewTest.kt && …`) or run the new test in its own invocation.
+7. **Detectors guard the present, not the future.** An `excluded[].detect` check is run on every task, so it must pass at freeze. Don't point a detector at a test a later task will write; that makes every earlier task report `partial`. Let the later task's acceptance cover it instead.
+8. **Manual is a last resort.** Say why it cannot be automated. If the answer is "no time", it is not a manual check, it is a gap — list it under `gaps`.
 
 ## Matching a reference visually
 

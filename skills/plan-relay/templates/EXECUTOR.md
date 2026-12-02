@@ -11,6 +11,7 @@ You were given a task from this dossier. This file is everything you need to kno
 
 ## While working
 
+- **Writing your handoff (`handoff/NN.md`) and appending to `ledger.jsonl` are always allowed**; they are not edits outside `touch`.
 - **Stay inside `touch`.** Changing a file outside your card's `touch` globs is a deviation. Do it only when the task cannot be done otherwise, and record it.
 - **Respect `excluded`.** `kind: path` — don't read or edit it. `kind: approach` — don't do it, even if it looks like the easy way out; the `reason` says what happened last time. If you believe an exclusion is wrong, stop and say so in the handoff instead of working around it.
 - **Constraints and decisions are settled.** Don't relitigate them in code. If one proves impossible, that is a `stop_if` situation.
