@@ -100,7 +100,7 @@ id: s1
 action: "Add GET /orders/export.csv that streams the filtered orders"
 depends_on: []                   # must equal the dag node's (validated)
 cites: [L-0003, L-0007]          # ledger ids (validated)
-touch:                           # globs the executor may change; anything else is a deviation
+touch:                           # globs (`**`, `*`, `?`, `{a,b}`) the executor may change; anything else is a deviation
   - "src/orders/**"
   - "tests/orders/**"
 outputs:

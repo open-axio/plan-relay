@@ -446,8 +446,17 @@ def glob_to_re(pattern):
     return re.compile(out + r"\Z")
 
 
+def expand_braces(pattern):
+    """`a/{b,c}.kt` -> [`a/b.kt`, `a/c.kt`]; nested braces are expanded left to right."""
+    m = re.search(r"\{([^{}]*)\}", pattern)
+    if not m:
+        return [pattern]
+    head, tail = pattern[:m.start()], pattern[m.end():]
+    return [x for alt in m.group(1).split(",") for x in expand_braces(head + alt + tail)]
+
+
 def matches(path, patterns):
-    return any(glob_to_re(p).match(path) for p in patterns)
+    return any(glob_to_re(q).match(path) for p in patterns for q in expand_braces(p))
 
 
 def scope(d, args):

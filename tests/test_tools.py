@@ -193,6 +193,8 @@ def test_glob():
     assert not matches("src/x/a.py", ["src/*.py"])
     assert matches("a.py", ["**/a.py"]) and matches("x/y/a.py", ["**/a.py"])
     assert matches("docs/x.md", ["docs/"])
+    assert matches("ime/B.kt", ["ime/{A,B,C}.kt"]) and not matches("ime/D.kt", ["ime/{A,B,C}.kt"])
+    assert matches("x/y/z.md", ["{x,q}/**/*.{md,txt}"])
 
 
 # ------------------------------------------------------------------ packet / render
