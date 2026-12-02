@@ -31,6 +31,8 @@ A green exit code is not proof the tests ran. Where the runner writes reports (J
 
 If the executor's checks needed evidence (screenshots, recordings) and the evidence is missing or old, produce it again yourself. Do not accept "passed" for an evidence check you cannot see.
 
+**Read the comparison's numbers before any picture.** The comparison command already says which feature is off and by how many pixels. Open an image only when the numbers cannot explain a failure, and then a small crop of the region at reduced scale, not the full screenshot: every image stays in the conversation and is paid for on every later step.
+
 Without a dossier: run the project's own tests and build, diff against the last commit you trust, and ask what each changed file was for.
 
 ### Sort failures before judging the card
@@ -40,7 +42,7 @@ A red check has four possible owners, and only one of them counts against the ca
 | Owner | Examples | What to do |
 |---|---|---|
 | The environment | full local quota or journal, backend busy, logged out, flaky test that passes alone | Clear it or note it; rerun; record it in the ledger and the capture script's preconditions |
-| The planner's tooling | capture script that only works from the state the planner left the device in, a check that measures fonts | Fix the tool first, then judge the card |
+| The planner's tooling | capture script that only works from the state the planner left the device in, a check that measures fonts, a state probe fooled by a look-alike pixel | Fix the tool first and test the fix offline on saved screenshots (checks.md rule 10), then judge the card |
 | A pre-existing bug | behaviour the card never touched (check `git log` for who last changed that code) | Note it as a gap or a new card; don't fix it inside this intake unless it blocks a check |
 | The card's work | the change does not do what the acceptance says | Fix or re-plan (step 4) |
 
